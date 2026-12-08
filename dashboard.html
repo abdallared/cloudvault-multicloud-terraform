@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudVault · Multi-Cloud with Terraform Dashboard (SET 472)</title>
+<style>
+  :root {
+    --bg: #0a0f1d; --surface: #111829; --surface2: #17223a; --border: #253352;
+    --text: #edf2fb; --muted: #93a3c1; --aws: #ff9900; --cf: #f38020;
+    --tf: #844fba; --ok: #34d399; --accent: #3b82f6; --danger: #f87171;
+  }
+  [data-theme="light"] {
+    --bg: #f6f8fc; --surface: #ffffff; --surface2: #eef2f9; --border: #d8e1f0;
+    --text: #0f172a; --muted: #52627a; --aws: #d97706; --cf: #ea580c;
+    --tf: #7c3aed; --ok: #059669; --accent: #2563eb; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  main { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 6px 0 4px; font-size: clamp(24px, 4vw, 36px); letter-spacing: -0.02em; }
+  h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -0.01em; }
+  h3 { margin: 0 0 8px; font-size: 15px; }
+  p, small { color: var(--muted); }
+  .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn.sec { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 20px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi .val { font-size: 28px; font-weight: 700; margin: 6px 0 4px; }
+  .kpi .hint { font-size: 12px; color: var(--muted); }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-top: 18px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13px; margin: 6px 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag.aws { background: color-mix(in srgb, var(--aws) 16%, transparent); color: var(--aws); }
+  .tag.cf { background: color-mix(in srgb, var(--cf) 16%, transparent); color: var(--cf); }
+  .tag.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+  .tag.tf { background: color-mix(in srgb, var(--tf) 18%, transparent); color: var(--tf); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .scroll { overflow-x: auto; }
+  .bar-track { height: 14px; background: var(--bg); border-radius: 6px; overflow: hidden; margin: 6px 0 12px; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.35s ease; }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; margin: 10px 0 0; }
+  .arch-wrap { overflow-x: auto; padding: 6px 0; }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .member { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .member strong { display: block; font-size: 15px; }
+  .member span { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  footer { margin-top: 26px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media print { .no-print { display: none !important; } body { background: #fff; color: #111; } section, .kpi { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">SET 472 Cloud Computing · Dr. Cherry Aly · Team Project</div>
+      <h1>CloudVault — Multi-Cloud with Terraform</h1>
+      <p style="margin:0;">Serverless Multi-Cloud Architecture across <b>AWS</b> and <b>Cloudflare</b> provisioned with <b>Terraform IaC</b> &amp; <b>GitHub Actions</b>.</p>
+    </div>
+    <div class="row no-print">
+      <button class="btn sec" onclick="toggleTheme()">Toggle Light / Dark</button>
+      <button class="btn sec" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Cloud Providers</div>
+      <div class="val" style="color:var(--aws)">2 Clouds</div>
+      <div class="hint">AWS (Primary) + Cloudflare (Edge)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Integrated Cloud Services</div>
+      <div class="val" style="color:var(--accent)">8 Services</div>
+      <div class="hint">Lambda · API GW · DynamoDB · S3 · CW · SNS · IAM · CF Workers/KV</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Security Posture</div>
+      <div class="val" style="color:var(--ok)">HTTPS + AES256</div>
+      <div class="hint">PBKDF2 Login · TLS · SSE-S3 · Least-Privilege IAM</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Monthly Cost (Free Tier)</div>
+      <div class="val" style="color:var(--ok)">$0.00</div>
+      <div class="hint">Serverless pay-per-use; $0 idle cost</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1. Live Multi-Cloud Endpoint Tester</h2>
+    <p style="margin-top:-6px;">Paste your deployed Terraform output URLs below to run live HTTPS health checks and SHA-256 latency benchmarks across both clouds during the demo.</p>
+    <div class="grid2">
+      <div class="box">
+        <span class="tag aws">Cloud 1 · AWS Lambda + API Gateway</span>
+        <input id="awsUrl" placeholder="https://xxxxxxxxxx.execute-api.eu-north-1.amazonaws.com">
+        <div class="row">
+          <button class="btn" onclick="pingCloud('aws','/health')">Check /health</button>
+          <button class="btn sec" onclick="pingCloud('aws','/api/benchmark?iterations=20000')">Run Benchmark</button>
+          <a id="awsOpen" class="btn sec" href="#" target="_blank" rel="noopener">Open App UI</a>
+        </div>
+        <pre id="awsOut">Waiting for live test...</pre>
+      </div>
+      <div class="box">
+        <span class="tag cf">Cloud 2 · Cloudflare Workers + KV</span>
+        <input id="cfUrl" placeholder="https://cloudvault-edge.abdallared.workers.dev">
+        <div class="row">
+          <button class="btn" onclick="pingCloud('cf','/health')">Check /health</button>
+          <button class="btn sec" onclick="pingCloud('cf','/api/benchmark?iterations=5000')">Run Benchmark</button>
+          <button class="btn sec" onclick="pingCloud('cf','/api/edge-stats')">KV Stats</button>
+        </div>
+        <pre id="cfOut">Waiting for live test...</pre>
+      </div>
+    </div>
+    <div id="liveBars" style="margin-top:16px;"></div>
+  </section>
+
+  <section>
+    <h2>2. Multi-Cloud System Architecture</h2>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 980 330" width="100%" style="min-width:720px;display:block;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <!-- Dev / Terraform / CI -->
+        <rect x="14" y="105" width="165" height="120" rx="12" fill="none" stroke="#844fba" stroke-width="2"/>
+        <text x="96" y="132" text-anchor="middle" fill="#a855f7" font-size="12" font-weight="700">IaC &amp; CI/CD</text>
+        <text x="96" y="156" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">Terraform + GitHub</text>
+        <text x="96" y="178" text-anchor="middle" fill="#94a3b8" font-size="11">terraform/aws</text>
+        <text x="96" y="196" text-anchor="middle" fill="#94a3b8" font-size="11">terraform/cloudflare</text>
+        <text x="96" y="214" text-anchor="middle" fill="#94a3b8" font-size="11">GitHub Actions</text>
+
+        <!-- AWS Box -->
+        <rect x="235" y="14" width="490" height="200" rx="14" fill="none" stroke="#ff9900" stroke-width="2"/>
+        <text x="255" y="38" fill="#ff9900" font-size="13" font-weight="700">CLOUD 1: AWS (eu-north-1 · Free Tier · Serverless FaaS)</text>
+
+        <rect x="255" y="54" width="135" height="62" rx="8" fill="#1e293b" stroke="#3b82f6"/>
+        <text x="322" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">API Gateway</text>
+        <text x="322" y="99" text-anchor="middle" fill="#93c5fd" font-size="11">HTTPS (TLS 1.2+)</text>
+
+        <rect x="420" y="54" width="135" height="62" rx="8" fill="#1e293b" stroke="#ff9900"/>
+        <text x="487" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">AWS Lambda</text>
+        <text x="487" y="99" text-anchor="middle" fill="#fcd34d" font-size="11">Python 3.12 · Auto-Scale</text>
+
+        <rect x="585" y="48" width="125" height="44" rx="8" fill="#1e293b" stroke="#34d399"/>
+        <text x="647" y="68" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">DynamoDB</text>
+        <text x="647" y="83" text-anchor="middle" fill="#6ee7b7" font-size="10">Users &amp; Notes (SSE)</text>
+
+        <rect x="585" y="102" width="125" height="44" rx="8" fill="#1e293b" stroke="#34d399"/>
+        <text x="647" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Amazon S3</text>
+        <text x="647" y="137" text-anchor="middle" fill="#6ee7b7" font-size="10">Files (AES256 Private)</text>
+
+        <rect x="255" y="148" width="215" height="50" rx="8" fill="#1e293b" stroke="#a855f7"/>
+        <text x="362" y="170" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">CloudWatch Dashboard &amp; Alarms</text>
+        <text x="362" y="186" text-anchor="middle" fill="#d8b4fe" font-size="10">Invocations · Duration · Concurrency</text>
+
+        <rect x="500" y="156" width="210" height="42" rx="8" fill="#1e293b" stroke="#f87171"/>
+        <text x="605" y="175" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Amazon SNS Email Alert</text>
+        <text x="605" y="190" text-anchor="middle" fill="#fca5a5" font-size="10">Least-Privilege IAM Role</text>
+
+        <!-- Cloudflare Box -->
+        <rect x="235" y="232" width="490" height="84" rx="14" fill="none" stroke="#f38020" stroke-width="2"/>
+        <text x="255" y="254" fill="#f38020" font-size="13" font-weight="700">CLOUD 2: CLOUDFLARE (Global Edge · Serverless)</text>
+
+        <rect x="255" y="264" width="205" height="40" rx="8" fill="#1e293b" stroke="#f38020"/>
+        <text x="357" y="288" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Cloudflare Workers (HTTPS)</text>
+
+        <rect x="500" y="264" width="210" height="40" rx="8" fill="#1e293b" stroke="#34d399"/>
+        <text x="605" y="288" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Workers KV (Encrypted Edge Store)</text>
+
+        <!-- Users / Locust -->
+        <rect x="780" y="105" width="185" height="120" rx="12" fill="none" stroke="#3b82f6" stroke-width="2"/>
+        <text x="872" y="132" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="700">CLIENTS &amp; TESTING</text>
+        <text x="872" y="158" text-anchor="middle" fill="currentColor" font-size="13" font-weight="600">Browser Users</text>
+        <text x="872" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">Locust Load Test</text>
+        <text x="872" y="198" text-anchor="middle" fill="#94a3b8" font-size="11">(25–50 Concurrent Users)</text>
+
+        <!-- Arrows -->
+        <line x1="179" y1="145" x2="233" y2="115" stroke="#844fba" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="179" y1="185" x2="233" y2="270" stroke="#844fba" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="390" y1="85" x2="418" y2="85" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="555" y1="75" x2="583" y2="70" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="555" y1="95" x2="583" y2="120" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="470" y1="175" x2="498" y2="175" stroke="#f87171" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="460" y1="284" x2="498" y2="284" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="780" y1="140" x2="727" y2="115" stroke="#3b82f6" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="780" y1="190" x2="727" y2="274" stroke="#3b82f6" stroke-width="2" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. SET 472 Requirements Compliance Matrix</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Required Criterion</th><th>Implementation</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Live public cloud deployment</td><td>AWS API Gateway HTTPS URL + Cloudflare Workers HTTPS URL</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>2</td><td>3+ Cloud Services</td><td>8 services: Lambda, API GW, DynamoDB, S3, CloudWatch, SNS, IAM + CF Workers/KV</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>3</td><td>Security (Auth, TLS, At-Rest, IAM)</td><td>PBKDF2 login + HMAC tokens, HTTPS TLS 1.2/1.3, S3 AES256 + DynamoDB SSE, scoped IAM role</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>4</td><td>Scalability (Serverless + Load Test)</td><td>AWS Lambda &amp; Cloudflare Workers auto-scale; proven via Locust load test</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>5</td><td>Monitoring &amp; Working Alert</td><td>CloudWatch Dashboard + High-Traffic &amp; Error Alarms wired to SNS Email</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>6</td><td>Automation (IaC + CI/CD)</td><td>Terraform (AWS + Cloudflare modules) + GitHub Actions CI/CD workflow</td><td><span class="tag ok">Complete</span></td></tr>
+          <tr><td>7</td><td>Report (Diagram, Models, Cost)</td><td>Full SET 472 report (REPORT.md) with architecture, models &amp; cost estimate</td><td><span class="tag ok">Complete</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Cost Estimate (Free Tier vs Production Scale)</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Service</th><th>Provider</th><th>Free Tier Allowance</th><th>Demo Cost</th><th>Est. Production (100k req/mo)</th></tr></thead>
+        <tbody>
+          <tr><td>AWS Lambda (256 MB)</td><td>AWS</td><td>1M requests &amp; 400k GB-sec / mo</td><td>$0.00</td><td>$0.00 (Always Free)</td></tr>
+          <tr><td>API Gateway (HTTP API)</td><td>AWS</td><td>1M requests / mo (12 mo)</td><td>$0.00</td><td>$0.10 / mo</td></tr>
+          <tr><td>DynamoDB (On-Demand)</td><td>AWS</td><td>25 GB storage + 25 WCU/RCU</td><td>$0.00</td><td>~$0.25 / mo</td></tr>
+          <tr><td>Amazon S3 (SSE-S3)</td><td>AWS</td><td>5 GB storage + 20k GET / mo</td><td>$0.00</td><td>~$0.12 / mo</td></tr>
+          <tr><td>CloudWatch + SNS Email</td><td>AWS</td><td>10 alarms, 3 dashboards, 1k emails</td><td>$0.00</td><td>$0.00 (Always Free)</td></tr>
+          <tr><td>Cloudflare Workers + KV</td><td>Cloudflare</td><td>100k requests/day + 1 GB KV</td><td>$0.00</td><td>$0.00 (Free Plan)</td></tr>
+          <tr><td><strong>Total Monthly Estimate</strong></td><td><strong>Multi-Cloud</strong></td><td><strong>100% Free Tier Eligible</strong></td><td><strong>$0.00</strong></td><td><strong>~$0.47 / mo</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Team Members &amp; Roles</h2>
+    <div class="team-grid">
+      <div class="member"><strong>Abdallah Reda</strong><span>ID: 192200212</span><span>Terraform IaC (AWS &amp; Cloudflare) &amp; Architecture</span></div>
+      <div class="member"><strong>Fathy Ahmed</strong><span>ID: 192200211</span><span>Serverless Backend, Security, Auth &amp; IAM</span></div>
+      <div class="member"><strong>Mohamed Mohsen</strong><span>ID: 192200233</span><span>CI/CD Pipeline (GitHub Actions) &amp; S3/DynamoDB</span></div>
+      <div class="member"><strong>Ahmed Ragab</strong><span>ID: 192200247</span><span>Locust Load Testing, CloudWatch Monitoring &amp; SNS Alerts</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>CloudVault · SET 472 Cloud Computing · Dr. Cherry Aly</span>
+    <span>Multi-Cloud with Terraform (AWS + Cloudflare)</span>
+  </footer>
+</main>
+
+<script>
+const awsIn = document.getElementById('awsUrl');
+const cfIn = document.getElementById('cfUrl');
+awsIn.value = localStorage.getItem('mc_aws') || '';
+cfIn.value = localStorage.getItem('mc_cf') || '';
+function syncLinks() {
+  localStorage.setItem('mc_aws', awsIn.value.trim());
+  localStorage.setItem('mc_cf', cfIn.value.trim());
+  document.getElementById('awsOpen').href = awsIn.value.trim() || '#';
+}
+awsIn.addEventListener('change', syncLinks);
+cfIn.addEventListener('change', syncLinks);
+syncLinks();
+
+const latestRtt = { aws: null, cf: null };
+
+async function pingCloud(cloud, path) {
+  const base = (cloud === 'aws' ? awsIn.value : cfIn.value).trim().replace(/\/$/, '');
+  const out = document.getElementById(cloud === 'aws' ? 'awsOut' : 'cfOut');
+  if (!base) { out.textContent = 'Enter the deployed HTTPS URL first.'; return; }
+  out.textContent = 'Requesting ' + base + path + ' ...';
+  const t0 = performance.now();
+  try {
+    const res = await fetch(base + path);
+    const data = await res.json();
+    const rtt = Number((performance.now() - t0).toFixed(1));
+    data.client_round_trip_ms = rtt;
+    out.textContent = JSON.stringify(data, null, 2);
+    latestRtt[cloud] = rtt;
+    renderBars();
+  } catch (err) {
+    out.textContent = 'Request failed: ' + err.message;
+  }
+}
+
+function renderBars() {
+  if (latestRtt.aws === null && latestRtt.cf === null) return;
+  const max = Math.max(latestRtt.aws || 1, latestRtt.cf || 1);
+  const rows = [
+    ['AWS Lambda (API Gateway)', latestRtt.aws, 'var(--aws)'],
+    ['Cloudflare Workers (Edge)', latestRtt.cf, 'var(--cf)']
+  ].filter(r => r[1] !== null);
+  document.getElementById('liveBars').innerHTML = '<h3>Live Client Round-Trip Latency (Lower is Better)</h3>' + rows.map(([name, val, col]) => `
+    <div style="display:flex;justify-content:space-between;font-size:13px;"><span>${name}</span><b>${val} ms</b></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, (val/max)*100)}%;background:${col};"></div></div>
+  `).join('');
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+</script>
+</body>
+</html>

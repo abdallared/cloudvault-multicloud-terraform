@@ -1,0 +1,72 @@
+name: Multi-Cloud CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-validate:
+    name: Unit Tests & Terraform Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install boto3
+
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+
+      - name: Terraform Format Check
+        run: |
+          terraform -chdir=terraform/aws fmt -check
+          terraform -chdir=terraform/cloudflare fmt -check
+
+      - name: Terraform Validate (AWS)
+        run: |
+          terraform -chdir=terraform/aws init -backend=false
+          terraform -chdir=terraform/aws validate
+
+      - name: Terraform Validate (Cloudflare)
+        run: |
+          terraform -chdir=terraform/cloudflare init -backend=false
+          terraform -chdir=terraform/cloudflare validate
+
+  deploy-aws-lambda:
+    name: Deploy AWS Lambda Update
+    needs: test-and-validate
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.AWS_ACCESS_KEY_ID != ''
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+
+      - name: Package & deploy Lambda code
+        run: |
+          zip -j lambda_function.zip aws-app/handler.py
+          aws lambda update-function-code \
+            --function-name cloudvault-api-prod \
+            --zip-file fileb://lambda_function.zip
