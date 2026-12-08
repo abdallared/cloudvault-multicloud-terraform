@@ -25,5 +25,5 @@ variable "alert_email" {
 variable "cloudflare_worker_url" {
   description = "Optional Cloudflare Worker HTTPS URL for cross-cloud UI benchmark"
   type        = string
-  default     = ""
+  default     = "https://cloudvault-edge.abdreda4444.workers.dev"
 }

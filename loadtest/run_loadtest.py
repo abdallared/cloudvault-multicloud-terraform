@@ -29,7 +29,8 @@ def worker(host: str, stop_at: float, worker_id: int) -> list[dict]:
         status = 0
         ok = False
         try:
-            with urllib.request.urlopen(url, timeout=15) as resp:
+            req = urllib.request.Request(url, headers={"User-Agent": "CloudVault-LoadTest/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
                 status = resp.status
                 body = json.loads(resp.read().decode("utf-8"))
                 ok = status == 200 and (body.get("status") in ("healthy", "success"))

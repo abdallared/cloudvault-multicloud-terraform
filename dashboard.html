@@ -254,7 +254,7 @@
 const awsIn = document.getElementById('awsUrl');
 const cfIn = document.getElementById('cfUrl');
 awsIn.value = localStorage.getItem('mc_aws') || '';
-cfIn.value = localStorage.getItem('mc_cf') || '';
+cfIn.value = localStorage.getItem('mc_cf') || 'https://cloudvault-edge.abdreda4444.workers.dev';
 function syncLinks() {
   localStorage.setItem('mc_aws', awsIn.value.trim());
   localStorage.setItem('mc_cf', cfIn.value.trim());

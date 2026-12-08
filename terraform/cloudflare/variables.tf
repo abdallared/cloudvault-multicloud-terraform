@@ -12,5 +12,5 @@ variable "worker_name" {
 variable "workers_subdomain" {
   description = "Your Cloudflare workers.dev subdomain (e.g. abdallared)"
   type        = string
-  default     = "abdallared"
+  default     = "abdreda4444"
 }
