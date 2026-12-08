@@ -190,20 +190,20 @@ flowchart LR
 flowchart TB
     subgraph DevOps["طبقة الأتمتة و CI/CD"]
         DEV["المطور (Git Push)"] --> GH["GitHub Repository"]
-        GH --> GHA["GitHub Actions Pipeline\n(Unit Tests + TF Fmt + TF Validate)"]
-        GH --> Pages["GitHub Pages\n(Control Plane Dashboard)"]
+        GH --> GHA["GitHub Actions (Tests + TF Validate)"]
+        GH --> Pages["GitHub Pages (Control Plane Dashboard)"]
         TF["Terraform CLI (IaC)"]
     end
 
     subgraph AWS["السحابة الأولى: Amazon Web Services (eu-north-1)"]
-        APIGW["API Gateway HTTP API v2\n(Public HTTPS TLS 1.2+)"]
-        LAMBDA["AWS Lambda (Python 3.12)\nServerless Auto-Scaling"]
-        IAM["IAM Least-Privilege Role\n(Scoped to exact ARNs)"]
-        DDB_U["DynamoDB: Users Table\n(PBKDF2 Hashes + SSE)"]
-        DDB_N["DynamoDB: Notes Table\n(Encrypted Notes + SSE)"]
-        S3["Amazon S3 Private Bucket\n(SSE-S3 AES-256 Files)"]
-        CW["CloudWatch Logs, Dashboard\n& Metric Alarms (>=20 req/min)"]
-        SNS["Amazon SNS Topic\n(Real-time Email Alert)"]
+        APIGW["API Gateway HTTP API v2 (HTTPS TLS 1.2+)"]
+        LAMBDA["AWS Lambda Python 3.12 (Auto-Scaling)"]
+        IAM["IAM Least-Privilege Role (Exact ARNs)"]
+        DDB_U["DynamoDB Users Table (PBKDF2 + SSE)"]
+        DDB_N["DynamoDB Notes Table (Encrypted SSE)"]
+        S3["Amazon S3 Private Bucket (AES-256)"]
+        CW["CloudWatch Dashboard & Alarms (>=20 req/min)"]
+        SNS["Amazon SNS Topic (Email Alert)"]
 
         APIGW --> LAMBDA
         LAMBDA -.-> IAM
@@ -215,19 +215,19 @@ flowchart TB
     end
 
     subgraph CF["السحابة الثانية: Cloudflare Global Edge"]
-        CFW["Cloudflare Worker\n(HTTPS TLS 1.3 + Web Crypto)"]
-        CFKV["Cloudflare Workers KV\n(Encrypted Edge Storage)"]
+        CFW["Cloudflare Worker (HTTPS TLS 1.3 + Web Crypto)"]
+        CFKV["Cloudflare Workers KV (Encrypted Edge Store)"]
         CFW --> CFKV
     end
 
     subgraph Clients["المستخدمون واختبار الضغط"]
         USER["متصفح المستخدم"]
-        LOAD["Load Tester (20 Concurrent Users)\nLocust & Python ThreadPool"]
+        LOAD["Load Tester (20 Concurrent Users)"]
     end
 
     TF -->|terraform/aws| AWS
     TF -->|terraform/cloudflare| CF
-    SNS -->|Alert Email| EMAIL["Gmail Inbox\nabdreda4444@gmail.com"]
+    SNS -->|Alert Email| EMAIL["Gmail Inbox (abdreda4444@gmail.com)"]
     USER -->|HTTPS| Pages
     USER -->|HTTPS| APIGW
     USER -->|HTTPS| CFW
