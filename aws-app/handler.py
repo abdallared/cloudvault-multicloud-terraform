@@ -336,7 +336,7 @@ def render_ui() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CloudVault encrypted serverless workspace on AWS Lambda, DynamoDB, and S3 provisioned with Terraform.">
-<meta name="theme-color" content="#f7f7f4" id="themeMeta">
+<meta name="theme-color" content="#ffffff" id="themeMeta">
 <title>CloudVault: Encrypted Serverless Workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -350,15 +350,15 @@ def render_ui() -> str:
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --bg: #f7f7f4;
+  --bg: #fafbfd;
   --surface: #ffffff;
-  --surface-subtle: #eff0ec;
-  --border: #dfe2dc;
-  --border-strong: #c6cbc3;
+  --surface-subtle: #f2f4f8;
+  --border: #e1e5ee;
+  --border-strong: #c5cddb;
 
-  --ink: #12161f;
-  --ink-secondary: #343d4d;
-  --ink-muted: #566073;
+  --ink: #101622;
+  --ink-secondary: #323c4e;
+  --ink-muted: #586376;
   --on-accent: #ffffff;
 
   --accent: #1a44b8;
@@ -444,9 +444,10 @@ h1, h2, h3 {{ overflow-wrap: break-word; min-width: 0; text-wrap: balance; }}
 }}
 
 .topbar-inner {{
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 12px 36px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -494,9 +495,10 @@ h1, h2, h3 {{ overflow-wrap: break-word; min-width: 0; text-wrap: balance; }}
 .nav-link:hover {{ background: var(--surface-subtle); color: var(--ink); }}
 
 .container {{
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
-  padding: 0 24px 72px;
+  padding: 0 36px 64px;
 }}
 
 .masthead {{
@@ -566,9 +568,15 @@ h1, h2, h3 {{ overflow-wrap: break-word; min-width: 0; text-wrap: balance; }}
 
 .btn-sm {{ padding: 4px 12px; font-size: 0.75rem; }}
 
+.unauth-grid {{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 24px;
+  margin-top: 28px;
+  align-items: start;
+}}
+
 .auth-panel {{
-  max-width: 440px;
-  margin: 36px auto 8px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border);
@@ -701,13 +709,13 @@ input:focus, textarea:focus {{ outline: none; border-color: var(--accent); }}
 }}
 
 .bench-panel {{
-  margin-top: 28px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
 }}
+.bench-spaced {{ margin-top: 28px; }}
 
 .bench-head {{
   display: flex;
@@ -728,7 +736,9 @@ pre.console {{
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-secondary);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-y: auto;
 }}
 
 dialog {{
@@ -768,7 +778,9 @@ footer {{
   color: var(--ink-muted);
 }}
 
-@media (max-width: 820px) {{
+@media (max-width: 960px) {{
+  .topbar-inner, .container {{ padding-left: 20px; padding-right: 20px; }}
+  .unauth-grid {{ grid-template-columns: minmax(0, 1fr); }}
   .workbench {{ grid-template-columns: minmax(0, 1fr); }}
   .pane + .pane {{ border-left: none; border-top: 1px solid var(--border); }}
 }}
@@ -813,25 +825,41 @@ footer {{
     </div>
   </header>
 
-  <section id="authCard" class="auth-panel" aria-labelledby="authHeading">
-    <h2 id="authHeading">Workspace Authentication</h2>
-    <p class="auth-sub">Credentials use 120,000-round PBKDF2-HMAC-SHA256 salted hashing and signed session tokens.</p>
-    <form id="authForm">
-      <div class="field">
-        <label for="u">Username</label>
-        <input id="u" name="username" autocomplete="username" spellcheck="false" required minlength="3" placeholder="e.g. abdallah…">
-      </div>
-      <div class="field">
-        <label for="p">Password</label>
-        <input id="p" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters…">
+  <div id="topGrid" class="unauth-grid">
+    <section id="authCard" class="auth-panel" aria-labelledby="authHeading">
+      <h2 id="authHeading">Workspace Authentication</h2>
+      <p class="auth-sub">Credentials use 120,000-round PBKDF2-HMAC-SHA256 salted hashing and signed session tokens.</p>
+      <form id="authForm">
+        <div class="field">
+          <label for="u">Username</label>
+          <input id="u" name="username" autocomplete="username" spellcheck="false" required minlength="3" placeholder="e.g. abdallah…">
+        </div>
+        <div class="field">
+          <label for="p">Password</label>
+          <input id="p" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters…">
+        </div>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+          <button type="button" class="btn btn-secondary" id="regBtn">Create Account</button>
+        </div>
+        <div id="authMsg" class="status-msg" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="benchSection" class="bench-panel" aria-labelledby="benchHeading">
+      <div class="bench-head">
+        <h2 id="benchHeading">Cross-Cloud SHA-256 Compute Benchmark</h2>
+        <span style="font-size:0.8125rem;color:var(--ink-muted);">Compare AWS Lambda microVM execution against Cloudflare Edge Workers</span>
       </div>
       <div class="row">
-        <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
-        <button type="button" class="btn btn-secondary" id="regBtn">Create Account</button>
+        <button type="button" class="btn btn-primary" id="benchAwsBtn">Run on AWS Lambda</button>
+        <button type="button" class="btn btn-secondary" id="benchCfBtn">Run on Cloudflare Edge</button>
+        <label for="cfInput" class="hidden">Cloudflare Worker URL</label>
+        <input id="cfInput" class="mono" type="url" spellcheck="false" autocomplete="off" placeholder="https://…workers.dev" style="flex:1;min-width:240px;">
       </div>
-      <div id="authMsg" class="status-msg" aria-live="polite"></div>
-    </form>
-  </section>
+      <pre id="benchOut" class="console" style="min-height:148px;" aria-live="polite">Select a provider above to measure live HTTPS compute &amp; round-trip latency.</pre>
+    </section>
+  </div>
 
   <div id="appArea" class="workbench hidden">
     <section class="pane" aria-labelledby="notesHeading">
@@ -875,20 +903,6 @@ footer {{
     </section>
   </div>
 
-  <section class="bench-panel" aria-labelledby="benchHeading">
-    <div class="bench-head">
-      <h2 id="benchHeading">Cross-Cloud SHA-256 Compute Benchmark</h2>
-      <span style="font-size:0.8125rem;color:var(--ink-muted);">Compare AWS Lambda microVM execution against Cloudflare Edge Workers</span>
-    </div>
-    <div class="row">
-      <button type="button" class="btn btn-primary" id="benchAwsBtn">Run on AWS Lambda</button>
-      <button type="button" class="btn btn-secondary" id="benchCfBtn">Run on Cloudflare Edge</button>
-      <label for="cfInput" class="hidden">Cloudflare Worker URL</label>
-      <input id="cfInput" class="mono" type="url" spellcheck="false" autocomplete="off" placeholder="https://…workers.dev" style="flex:1;min-width:240px;">
-    </div>
-    <pre id="benchOut" class="console" aria-live="polite">Select a provider above to measure live HTTPS compute &amp; round-trip latency.</pre>
-  </section>
-
   <footer>
     <span>Team: Abdallah Reda, Fathy Ahmed, Mohamed Mohsen, Ahmed Ragab</span>
     <span>SET 472 Cloud Computing, supervised by Dr. Cherry Aly</span>
@@ -918,11 +932,11 @@ const DEFAULT_CF = {cf_url_js};
   const meta = document.getElementById('themeMeta');
   function apply(t) {{
     html.dataset.theme = t;
-    localStorage.setItem('cv_theme', t);
-    btn.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
-    meta.setAttribute('content', t === 'dark' ? '#0c1017' : '#f7f7f4');
+    localStorage.setItem('cv_mode_v2', t);
+    btn.textContent = t === 'dark' ? 'White theme' : 'Dark theme';
+    meta.setAttribute('content', t === 'dark' ? '#0c1017' : '#ffffff');
   }}
-  apply(localStorage.getItem('cv_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  apply(localStorage.getItem('cv_mode_v2') || 'light');
   btn.addEventListener('click', () => apply(html.dataset.theme === 'dark' ? 'light' : 'dark'));
 }})();
 
@@ -980,6 +994,7 @@ document.getElementById('logoutBtn').addEventListener('click', () => {{
   localStorage.removeItem('cv_token');
   localStorage.removeItem('cv_user');
   document.getElementById('authCard').classList.remove('hidden');
+  document.getElementById('topGrid').style.gridTemplateColumns = '';
   document.getElementById('appArea').classList.add('hidden');
   document.getElementById('userBar').classList.add('hidden');
 }});
@@ -987,6 +1002,7 @@ document.getElementById('logoutBtn').addEventListener('click', () => {{
 function enterApp() {{
   document.getElementById('who').textContent = localStorage.getItem('cv_user') || '';
   document.getElementById('authCard').classList.add('hidden');
+  document.getElementById('topGrid').style.gridTemplateColumns = 'minmax(0, 1fr)';
   document.getElementById('appArea').classList.remove('hidden');
   document.getElementById('userBar').classList.remove('hidden');
   loadNotes();

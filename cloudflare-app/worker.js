@@ -49,7 +49,7 @@ function renderEdgeUi(colo, country, kvCount, lastBench) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CloudVault secondary cloud deployment on Cloudflare Global Edge Workers and Workers KV.">
-<meta name="theme-color" content="#f7f7f4" id="themeMeta">
+<meta name="theme-color" content="#ffffff" id="themeMeta">
 <title>CloudVault: Cloudflare Edge Node (${colo})</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,9 +61,9 @@ function renderEdgeUi(colo, country, kvCount, lastBench) {
   color-scheme: light;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --bg: #f7f7f4; --surface: #ffffff; --surface-subtle: #eff0ec;
-  --border: #dfe2dc; --border-strong: #c6cbc3;
-  --ink: #12161f; --ink-secondary: #343d4d; --ink-muted: #566073; --on-accent: #ffffff;
+  --bg: #fafbfd; --surface: #ffffff; --surface-subtle: #f2f4f8;
+  --border: #e1e5ee; --border-strong: #c5cddb;
+  --ink: #101622; --ink-secondary: #323c4e; --ink-muted: #586376; --on-accent: #ffffff;
   --accent: #1a44b8; --accent-hover: #143694;
   --cf: #a63a0a; --cf-soft: #fef3ec; --cf-border: #f5c6a5;
   --ok: #06694b; --ok-soft: #eafaf4; --ok-border: #a3e6cf;
@@ -82,13 +82,13 @@ html, body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--in
 h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
-.topbar-inner { max-width: 1040px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.topbar-inner { width: 100%; max-width: 1760px; margin: 0 auto; padding: 12px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.9375rem; color: var(--ink); text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; border-radius: 6px; background: var(--ink); color: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
 .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nav-link { color: var(--ink-secondary); text-decoration: none; font-size: 0.8125rem; font-weight: 500; padding: 8px 12px; border-radius: 6px; }
 .nav-link:hover { background: var(--surface-subtle); color: var(--ink); }
-.container { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+.container { width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 36px 64px; }
 .masthead { padding: 32px 0 24px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .masthead h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.025em; }
 .masthead p { margin: 0; font-size: 0.9375rem; color: var(--ink-secondary); max-width: 62ch; }
@@ -110,7 +110,7 @@ h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 .panel { margin-top: 28px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
 .panel h2 { margin: 0 0 12px; font-size: 1.0625rem; font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-pre { margin: 16px 0 0; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary); overflow-x: auto; }
+pre { margin: 16px 0 0; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary); white-space: pre-wrap; overflow-wrap: break-word; }
 footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 0.8125rem; color: var(--ink-muted); }
 @media (max-width: 720px) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cell:nth-child(3) { border-left: none; padding-left: 0; border-top: 1px solid var(--border); } .cell:nth-child(4) { border-top: 1px solid var(--border); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
@@ -173,11 +173,11 @@ const btn = document.getElementById('themeBtn');
 const meta = document.getElementById('themeMeta');
 function apply(t) {
   html.dataset.theme = t;
-  localStorage.setItem('cv_theme', t);
-  btn.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
-  meta.setAttribute('content', t === 'dark' ? '#0c1017' : '#f7f7f4');
+  localStorage.setItem('cv_mode_v2', t);
+  btn.textContent = t === 'dark' ? 'White theme' : 'Dark theme';
+  meta.setAttribute('content', t === 'dark' ? '#0c1017' : '#ffffff');
 }
-apply(localStorage.getItem('cv_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+apply(localStorage.getItem('cv_mode_v2') || 'light');
 btn.addEventListener('click', () => apply(html.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 document.querySelectorAll('button[data-ep]').forEach(b => {

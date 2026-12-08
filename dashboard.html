@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CloudVault multi-cloud serverless infrastructure control plane across AWS and Cloudflare provisioned with Terraform.">
-<meta name="theme-color" content="#f7f7f4" id="themeMeta">
+<meta name="theme-color" content="#ffffff" id="themeMeta">
 <title>CloudVault: Multi-Cloud Terraform Control Plane</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · posture: restrained · theme: paper-graphite (custom) · nav: edge-aligned · footer: rule · hero: masthead · signature: live multi-cloud telemetry console */
-/* critique: operate-mode cloud infrastructure control plane; bespoke paper-graphite palette, strict 4px grid, tabular numerals, zero nested cards */
+/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · posture: restrained · theme: crisp-white-console (custom) · nav: edge-aligned · footer: rule · hero: masthead · signature: widescreen multi-cloud telemetry console */
+/* critique: full-width widescreen cloud control plane defaulting strictly to crisp white mode; 4px spacing grid, side-by-side operational tables */
 
 :root {
   color-scheme: light;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --bg: #f7f7f4;
+  --bg: #fafbfd;
   --surface: #ffffff;
-  --surface-subtle: #eff0ec;
-  --border: #dfe2dc;
-  --border-strong: #c6cbc3;
+  --surface-subtle: #f2f4f8;
+  --border: #e1e5ee;
+  --border-strong: #c5cddb;
 
-  --ink: #12161f;
-  --ink-secondary: #343d4d;
-  --ink-muted: #566073;
+  --ink: #101622;
+  --ink-secondary: #323c4e;
+  --ink-muted: #586376;
   --on-accent: #ffffff;
 
   --accent: #1a44b8;
@@ -52,7 +52,7 @@
 
   --selection-bg: #d8e4fc;
   --selection-ink: #142e75;
-  --shadow-sm: 0 1px 2px rgba(18, 22, 31, 0.04);
+  --shadow-sm: 0 1px 2px rgba(16, 22, 34, 0.04);
 }
 
 [data-theme="dark"] {
@@ -118,6 +118,7 @@ html, body {
 h1, h2, h3 {
   overflow-wrap: break-word;
   min-width: 0;
+  text-wrap: balance;
 }
 
 a {
@@ -151,9 +152,10 @@ a:hover { color: var(--accent-hover); }
 }
 
 .topbar-inner {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 12px 36px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -204,33 +206,33 @@ a:hover { color: var(--accent-hover); }
 }
 
 .container {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
-  padding: 0 24px 72px;
+  padding: 0 36px 64px;
 }
 
 .masthead {
-  padding: 36px 0 28px;
+  padding: 28px 0 24px;
   border-bottom: 1px solid var(--border);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 24px;
-  align-items: end;
+  align-items: center;
 }
 
 .masthead h1 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: 1.875rem;
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.2;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .masthead p {
   margin: 0;
-  max-width: 66ch;
+  max-width: 75ch;
   font-size: 0.9375rem;
   color: var(--ink-secondary);
 }
@@ -252,6 +254,7 @@ a:hover { color: var(--accent-hover); }
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.25;
+  white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
   touch-action: manipulation;
@@ -283,14 +286,16 @@ a:hover { color: var(--accent-hover); }
 .metrics-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 24px;
 }
 
 .metric-cell {
-  padding: 20px 20px 20px 0;
+  padding: 20px 24px;
 }
 .metric-cell + .metric-cell {
-  padding-left: 20px;
   border-left: 1px solid var(--border);
 }
 
@@ -301,7 +306,7 @@ a:hover { color: var(--accent-hover); }
 }
 
 .metric-value {
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -315,7 +320,21 @@ a:hover { color: var(--accent-hover); }
 }
 
 .section {
-  padding-top: 40px;
+  padding-top: 32px;
+}
+
+.split-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 32px;
+}
+
+.split-sections-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 32px;
 }
 
 .section-head {
@@ -324,7 +343,7 @@ a:hover { color: var(--accent-hover); }
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .section-head h2 {
@@ -340,11 +359,12 @@ a:hover { color: var(--accent-hover); }
   margin: 0;
   font-size: 0.875rem;
   color: var(--ink-muted);
-  max-width: 68ch;
+  max-width: 72ch;
 }
 
 .workbench {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
@@ -444,10 +464,12 @@ a:hover { color: var(--accent-hover); }
   border-radius: 8px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--ink-secondary);
-  overflow-x: auto;
-  min-height: 128px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+  min-height: 120px;
   max-height: 220px;
 }
 
@@ -500,9 +522,10 @@ a:hover { color: var(--accent-hover); }
 
 .schematic-frame {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px;
   overflow-x: auto;
 }
 
@@ -512,13 +535,14 @@ a:hover { color: var(--accent-hover); }
   align-items: center;
   font-size: 0.8125rem;
   color: var(--ink-muted);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
 .table-wrap {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow-x: auto;
@@ -528,7 +552,6 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
-  min-width: 580px;
 }
 
 th, td {
@@ -552,6 +575,7 @@ th.num, td.num {
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 tr.total-row td {
@@ -571,22 +595,20 @@ code {
 
 .roster {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 
 .roster-row {
-  display: grid;
-  grid-template-columns: 220px 132px minmax(0, 1fr);
-  gap: 16px;
   padding: 16px 20px;
-  align-items: center;
   font-size: 0.875rem;
 }
 .roster-row + .roster-row { border-top: 1px solid var(--border); }
+.roster-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 .roster-name { font-weight: 600; color: var(--ink); }
 .roster-id { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.roster-role { color: var(--ink-secondary); }
+.roster-role { color: var(--ink-secondary); font-size: 0.8125rem; }
 
 footer {
   margin-top: 48px;
@@ -600,14 +622,18 @@ footer {
   color: var(--ink-muted);
 }
 
+@media (max-width: 1200px) {
+  .split-sections, .split-sections-asym { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 860px) {
+  .topbar-inner, .container { padding-left: 20px; padding-right: 20px; }
   .masthead { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .metric-cell:nth-child(3) { border-left: none; padding-left: 0; border-top: 1px solid var(--border); }
+  .metric-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--border); }
   .metric-cell:nth-child(4) { border-top: 1px solid var(--border); }
   .workbench-grid { grid-template-columns: minmax(0, 1fr); }
   .pane + .pane { border-left: none; border-top: 1px solid var(--border); }
-  .roster-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .bar-row { grid-template-columns: 132px minmax(0, 1fr) 72px; }
 }
 
@@ -844,221 +870,221 @@ footer {
     </figure>
   </section>
 
-  <section class="section" id="benchmarks">
-    <div class="section-head">
-      <h2>Recorded Load-Test Evaluation</h2>
-      <p class="section-desc">Measured with 20 concurrent workers over 15 seconds executing 20,000 SHA-256 iterations per benchmark call. AWS CloudWatch alarm <code>cloudvault-high-traffic-alarm</code> triggered at 64 invocations/min.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Performance metric</th>
-            <th class="num">AWS Lambda (256&nbsp;MB)</th>
-            <th class="num">Cloudflare Workers (Free Edge)</th>
-            <th>Engineering observation</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Total completed requests</td>
-            <td class="num">501</td>
-            <td class="num">36</td>
-            <td>AWS sustained 13.9x higher volume under CPU-heavy hashing</td>
-          </tr>
-          <tr>
-            <td>Observed error rate</td>
-            <td class="num">0.0%</td>
-            <td class="num">0.0%</td>
-            <td>Zero HTTP 4xx/5xx failures across both clouds</td>
-          </tr>
-          <tr>
-            <td>Sustained throughput</td>
-            <td class="num">32.30 req/s</td>
-            <td class="num">1.96 req/s</td>
-            <td>Free-plan Workers throttle sequential CPU loops at 10&nbsp;ms CPU budget</td>
-          </tr>
-          <tr>
-            <td>Minimum response latency</td>
-            <td class="num">250.52 ms</td>
-            <td class="num">298.70 ms</td>
-            <td>Comparable single-request baseline over HTTPS</td>
-          </tr>
-          <tr>
-            <td>Mean response latency</td>
-            <td class="num">352.04 ms</td>
-            <td class="num">8,868.52 ms</td>
-            <td>Lambda auto-scaled concurrent microVMs without queueing</td>
-          </tr>
-          <tr>
-            <td>P95 tail latency</td>
-            <td class="num">507.46 ms</td>
-            <td class="num">15,702.15 ms</td>
-            <td>Demonstrates complementary roles: AWS for compute, Cloudflare for edge I/O</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section" id="costs">
-    <div class="section-head">
-      <h2>Cloud Cost Model</h2>
-      <p class="section-desc">Serverless pay-per-request billing eliminates idle EC2 compute and Public IPv4 hourly charges ($12.20/mo saved compared to always-on t3.micro hosting).</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Cloud service</th>
-            <th>Provider</th>
-            <th>Free Tier monthly allowance</th>
-            <th class="num">Evaluation cost</th>
-            <th class="num">Est. at 100k req/mo</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>AWS Lambda (Python 3.12, 256&nbsp;MB)</td>
-            <td>AWS</td>
-            <td>1M requests &amp; 400,000 GB-sec (Always Free)</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.00</td>
-          </tr>
-          <tr>
-            <td>Amazon API Gateway (HTTP API v2)</td>
-            <td>AWS</td>
-            <td>1M requests/mo (12-month Free Tier)</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.10</td>
-          </tr>
-          <tr>
-            <td>Amazon DynamoDB (On-Demand SSE)</td>
-            <td>AWS</td>
-            <td>25&nbsp;GB storage + 25 WCU/RCU (Always Free)</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.25</td>
-          </tr>
-          <tr>
-            <td>Amazon S3 (Private SSE-S3 AES-256)</td>
-            <td>AWS</td>
-            <td>5&nbsp;GB storage + 20,000 GET (12-month Free Tier)</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.12</td>
-          </tr>
-          <tr>
-            <td>Amazon CloudWatch + SNS Email</td>
-            <td>AWS</td>
-            <td>3 dashboards, 10 alarms, 1,000 email notifications</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.00</td>
-          </tr>
-          <tr>
-            <td>Cloudflare Workers + Workers KV</td>
-            <td>Cloudflare</td>
-            <td>100,000 requests/day + 1&nbsp;GB KV storage</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.00</td>
-          </tr>
-          <tr class="total-row">
-            <td>Total monthly infrastructure cost</td>
-            <td>Multi-Cloud</td>
-            <td>All components within Free Tier limits</td>
-            <td class="num">$0.00</td>
-            <td class="num">$0.47</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section" id="compliance">
-    <div class="section-head">
-      <h2>SET 472 Evaluation Rubric Verification</h2>
-      <p class="section-desc">Course requirements checklist for Cloud Computing (SET 472) supervised by Dr. Cherry Aly.</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Requirement</th>
-            <th>Verified implementation</th>
-            <th class="num">Weight</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Live public cloud deployment</td>
-            <td>Public HTTPS deployments active on AWS API Gateway and Cloudflare Workers</td>
-            <td class="num">2.0</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-          <tr>
-            <td>Three or more cloud services</td>
-            <td>8 services: Lambda, API Gateway, DynamoDB, S3, CloudWatch, SNS, IAM, Workers/KV</td>
-            <td class="num">1.5</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-          <tr>
-            <td>Security (Auth, TLS, At-Rest, IAM)</td>
-            <td>PBKDF2-SHA256 login, HMAC tokens, TLS 1.2/1.3, S3 AES-256, ARN-scoped IAM policy</td>
-            <td class="num">1.5</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-          <tr>
-            <td>Scalability &amp; CloudWatch alerting</td>
-            <td>Serverless concurrency scaling proven at 32.3&nbsp;req/s; SNS email alarm triggered live</td>
-            <td class="num">1.5</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-          <tr>
-            <td>Automation (IaC &amp; CI/CD)</td>
-            <td>Terraform AWS &amp; Cloudflare modules + GitHub Actions test, validate &amp; deploy pipeline</td>
-            <td class="num">1.0</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-          <tr>
-            <td>Engineering report &amp; live defense</td>
-            <td>Architecture blueprint, FaaS/Multi-Cloud justification, cost analysis &amp; team demo</td>
-            <td class="num">2.5</td>
-            <td><span class="badge badge-ok">Verified</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section" id="team">
-    <div class="section-head">
-      <h2>Project Team &amp; Roles</h2>
-    </div>
-    <div class="roster">
-      <div class="roster-row">
-        <span class="roster-name">Abdallah Reda</span>
-        <span class="roster-id">ID 192200212</span>
-        <span class="roster-role">Multi-Cloud Architecture &amp; Terraform IaC (AWS &amp; Cloudflare modules)</span>
+  <!-- Widescreen Side-by-Side Row 1: Load Test + Cost Model -->
+  <div class="split-sections">
+    <section id="benchmarks">
+      <div class="section-head">
+        <h2>Recorded Load-Test Evaluation</h2>
+        <p class="section-desc">20 concurrent workers over 15s (20,000 SHA-256 rounds/req). CloudWatch alarm triggered at 64 req/min.</p>
       </div>
-      <div class="roster-row">
-        <span class="roster-name">Fathy Ahmed</span>
-        <span class="roster-id">ID 192200211</span>
-        <span class="roster-role">Serverless Application Backend, PBKDF2/HMAC Authentication &amp; Least-Privilege IAM</span>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Performance metric</th>
+              <th class="num">AWS Lambda</th>
+              <th class="num">Cloudflare Edge</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Completed requests</td>
+              <td class="num">501</td>
+              <td class="num">36</td>
+            </tr>
+            <tr>
+              <td>Observed error rate</td>
+              <td class="num">0.0%</td>
+              <td class="num">0.0%</td>
+            </tr>
+            <tr>
+              <td>Sustained throughput</td>
+              <td class="num">32.30 req/s</td>
+              <td class="num">1.96 req/s</td>
+            </tr>
+            <tr>
+              <td>Minimum response latency</td>
+              <td class="num">250.52 ms</td>
+              <td class="num">298.70 ms</td>
+            </tr>
+            <tr>
+              <td>Mean response latency</td>
+              <td class="num">352.04 ms</td>
+              <td class="num">8,868.52 ms</td>
+            </tr>
+            <tr>
+              <td>P95 tail latency</td>
+              <td class="num">507.46 ms</td>
+              <td class="num">15,702.15 ms</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="roster-row">
-        <span class="roster-name">Mohamed Mohsen</span>
-        <span class="roster-id">ID 192200233</span>
-        <span class="roster-role">GitHub Actions CI/CD Pipeline, Encrypted S3 &amp; DynamoDB Storage Integration</span>
+    </section>
+
+    <section id="costs">
+      <div class="section-head">
+        <h2>Cloud Cost Model</h2>
+        <p class="section-desc">Serverless billing eliminates idle EC2 and Public IPv4 charges ($12.20/mo saved vs always-on t3.micro).</p>
       </div>
-      <div class="roster-row">
-        <span class="roster-name">Ahmed Ragab</span>
-        <span class="roster-id">ID 192200247</span>
-        <span class="roster-role">Concurrent Load Testing, CloudWatch Observability Dashboard &amp; SNS Email Alerting</span>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cloud service</th>
+              <th>Provider</th>
+              <th class="num">Demo cost</th>
+              <th class="num">100k req/mo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AWS Lambda (256&nbsp;MB)</td>
+              <td>AWS</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.00</td>
+            </tr>
+            <tr>
+              <td>API Gateway (HTTP API v2)</td>
+              <td>AWS</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.10</td>
+            </tr>
+            <tr>
+              <td>DynamoDB (On-Demand SSE)</td>
+              <td>AWS</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.25</td>
+            </tr>
+            <tr>
+              <td>Amazon S3 (Private AES-256)</td>
+              <td>AWS</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.12</td>
+            </tr>
+            <tr>
+              <td>CloudWatch + SNS Email</td>
+              <td>AWS</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.00</td>
+            </tr>
+            <tr>
+              <td>Cloudflare Workers + KV</td>
+              <td>Cloudflare</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.00</td>
+            </tr>
+            <tr class="total-row">
+              <td>Total monthly estimate</td>
+              <td>Multi-Cloud</td>
+              <td class="num">$0.00</td>
+              <td class="num">$0.47</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
+
+  <!-- Widescreen Side-by-Side Row 2: SET 472 Rubric + Team Roster -->
+  <div class="split-sections-asym">
+    <section id="compliance">
+      <div class="section-head">
+        <h2>SET 472 Evaluation Rubric Verification</h2>
+        <p class="section-desc">Requirements checklist supervised by Dr. Cherry Aly.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Verified implementation</th>
+              <th class="num">Marks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Live public cloud URL</td>
+              <td>Public HTTPS on AWS API Gateway and Cloudflare Workers</td>
+              <td class="num">2.0</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+            <tr>
+              <td>3+ cloud services</td>
+              <td>8 services: Lambda, API GW, DynamoDB, S3, CW, SNS, IAM, Workers/KV</td>
+              <td class="num">1.5</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+            <tr>
+              <td>End-to-end security</td>
+              <td>PBKDF2 login, HMAC tokens, TLS 1.2/1.3, S3 AES-256, ARN-scoped IAM</td>
+              <td class="num">1.5</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+            <tr>
+              <td>Scalability &amp; alerting</td>
+              <td>Serverless auto-scaling at 32.3&nbsp;req/s; SNS email alarm fired live</td>
+              <td class="num">1.5</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+            <tr>
+              <td>Automation (IaC &amp; CI/CD)</td>
+              <td>Terraform AWS &amp; Cloudflare modules + GitHub Actions pipeline</td>
+              <td class="num">1.0</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+            <tr>
+              <td>Report &amp; live defense</td>
+              <td>Architecture schematic, FaaS/Multi-Cloud model, cost &amp; Q&amp;A</td>
+              <td class="num">2.5</td>
+              <td><span class="badge badge-ok">Verified</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="section-head">
+        <h2>Project Team &amp; Roles</h2>
+        <p class="section-desc">Individual module ownership for live demonstration.</p>
+      </div>
+      <div class="roster">
+        <div class="roster-row">
+          <div class="roster-top">
+            <span class="roster-name">Abdallah Reda</span>
+            <span class="roster-id">ID 192200212</span>
+          </div>
+          <div class="roster-role">Multi-Cloud Architecture &amp; Terraform IaC (AWS &amp; Cloudflare modules)</div>
+        </div>
+        <div class="roster-row">
+          <div class="roster-top">
+            <span class="roster-name">Fathy Ahmed</span>
+            <span class="roster-id">ID 192200211</span>
+          </div>
+          <div class="roster-role">Serverless Application Backend, PBKDF2/HMAC Auth &amp; Least-Privilege IAM</div>
+        </div>
+        <div class="roster-row">
+          <div class="roster-top">
+            <span class="roster-name">Mohamed Mohsen</span>
+            <span class="roster-id">ID 192200233</span>
+          </div>
+          <div class="roster-role">GitHub Actions CI/CD Pipeline, Encrypted S3 &amp; DynamoDB Integration</div>
+        </div>
+        <div class="roster-row">
+          <div class="roster-top">
+            <span class="roster-name">Ahmed Ragab</span>
+            <span class="roster-id">ID 192200247</span>
+          </div>
+          <div class="roster-role">Concurrent Load Testing, CloudWatch Observability &amp; SNS Email Alerting</div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <footer>
     <span>SET 472 Cloud Computing, supervised by Dr. Cherry Aly</span>
@@ -1075,14 +1101,13 @@ footer {
 
   function applyTheme(t) {
     html.dataset.theme = t;
-    localStorage.setItem('cv_theme', t);
-    themeLabel.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
-    themeMeta.setAttribute('content', t === 'dark' ? '#0c1017' : '#f7f7f4');
+    localStorage.setItem('cv_mode_v2', t);
+    themeLabel.textContent = t === 'dark' ? 'White theme' : 'Dark theme';
+    themeMeta.setAttribute('content', t === 'dark' ? '#0c1017' : '#ffffff');
   }
 
-  const savedTheme = localStorage.getItem('cv_theme') ||
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  applyTheme(savedTheme);
+  // Always default to crisp White Mode unless the user explicitly toggled Dark Mode
+  applyTheme(localStorage.getItem('cv_mode_v2') || 'light');
 
   themeBtn.addEventListener('click', function () {
     applyTheme(html.dataset.theme === 'dark' ? 'light' : 'dark');
