@@ -329,124 +329,619 @@ def handle_download_file(username: str, filename: str) -> dict:
 # ---------------------------------------------------------------------------
 
 def render_ui() -> str:
-    cf_url_js = json.dumps(CLOUDFLARE_URL)
+    cf_url_js = json.dumps(CLOUDFLARE_URL or "https://cloudvault-edge.abdreda4444.workers.dev")
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CloudVault · Multi-Cloud with Terraform (SET 472)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CloudVault encrypted serverless workspace on AWS Lambda, DynamoDB, and S3 provisioned with Terraform.">
+<meta name="theme-color" content="#f7f7f4" id="themeMeta">
+<title>CloudVault: Encrypted Serverless Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {{
-    --bg: #0b1020; --surface: #121a2e; --surface2: #192440; --border: #273556;
-    --text: #eef3fc; --muted: #93a4c3; --aws: #ff9900; --cf: #f38020;
-    --accent: #4f8cff; --ok: #34d399; --err: #f87171;
-  }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }}
-  .wrap {{ max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }}
-  header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px; }}
-  .badge {{ display: inline-block; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); font-weight: 700; }}
-  h1 {{ margin: 4px 0 2px; font-size: clamp(22px, 3.5vw, 32px); }}
-  .sub {{ color: var(--muted); font-size: 14px; margin: 0; }}
-  .pills {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
-  .pill {{ background: var(--surface2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); }}
-  .pill b {{ color: var(--ok); }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }}
-  .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }}
-  .card h2 {{ margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }}
-  input, textarea {{ width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 10px; }}
-  input:focus, textarea:focus {{ outline: none; border-color: var(--accent); }}
-  button {{ background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 15px; font: inherit; font-weight: 600; cursor: pointer; }}
-  button.sec {{ background: var(--surface2); border: 1px solid var(--border); color: var(--text); }}
-  button.danger {{ background: #3b1c26; border: 1px solid #7f2a3e; color: #fca5a5; padding: 5px 10px; font-size: 12px; }}
-  .row {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
-  .item {{ background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }}
-  .item-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
-  .meta {{ font-size: 12px; color: var(--muted); }}
-  .msg {{ font-size: 13px; margin-top: 8px; min-height: 20px; }}
-  .msg.ok {{ color: var(--ok); }} .msg.err {{ color: var(--err); }}
-  .hidden {{ display: none; }}
-  pre {{ background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; overflow: auto; font-size: 12px; color: #cbd5e1; }}
-  footer {{ margin-top: 32px; border-top: 1px solid var(--border); padding-top: 14px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }}
+/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · posture: restrained · theme: paper-graphite (custom) · nav: edge-aligned · footer: rule · hero: masthead · signature: encrypted dynamodb and s3 vault */
+/* critique: operate-mode authenticated cloud workspace; bespoke paper-graphite palette, strict 4px grid, native dialog inspector, zero nested cards */
+
+:root {{
+  color-scheme: light;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-subtle: #eff0ec;
+  --border: #dfe2dc;
+  --border-strong: #c6cbc3;
+
+  --ink: #12161f;
+  --ink-secondary: #343d4d;
+  --ink-muted: #566073;
+  --on-accent: #ffffff;
+
+  --accent: #1a44b8;
+  --accent-hover: #143694;
+
+  --aws: #9a4406;
+  --aws-soft: #fdf6ec;
+  --aws-border: #f3d4a0;
+
+  --ok: #06694b;
+  --ok-soft: #eafaf4;
+  --ok-border: #a3e6cf;
+
+  --err: #a81818;
+  --err-soft: #fdf2f2;
+  --err-border: #f5c2c2;
+
+  --selection-bg: #d8e4fc;
+  --selection-ink: #142e75;
+  --backdrop: rgba(18, 22, 31, 0.48);
+  --shadow-sm: 0 1px 2px rgba(18, 22, 31, 0.04);
+  --shadow-lg: 0 20px 44px rgba(18, 22, 31, 0.18);
+}}
+
+[data-theme="dark"] {{
+  color-scheme: dark;
+  --bg: #0c1017;
+  --surface: #121824;
+  --surface-subtle: #182030;
+  --border: #243044;
+  --border-strong: #344560;
+
+  --ink: #eef2f7;
+  --ink-secondary: #c5cfde;
+  --ink-muted: #8e9cb2;
+  --on-accent: #ffffff;
+
+  --accent: #1e4fd6;
+  --accent-hover: #295ee8;
+
+  --aws: #f4b740;
+  --aws-soft: #231a0a;
+  --aws-border: #61430e;
+
+  --ok: #38d39f;
+  --ok-soft: #0a251d;
+  --ok-border: #15523d;
+
+  --err: #f87272;
+  --err-soft: #2b1215;
+  --err-border: #7d1e1e;
+
+  --selection-bg: #1d3c8c;
+  --selection-ink: #eef4ff;
+  --backdrop: rgba(4, 8, 16, 0.72);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+}}
+
+*, *::before, *::after {{ box-sizing: border-box; }}
+
+html, body {{
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--accent);
+}}
+
+h1, h2, h3 {{ overflow-wrap: break-word; min-width: 0; text-wrap: balance; }}
+::selection {{ background: var(--selection-bg); color: var(--selection-ink); }}
+:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
+
+.topbar {{
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}}
+
+.topbar-inner {{
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}}
+
+.brand {{
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  text-decoration: none;
+}}
+
+.brand-mark {{
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}}
+
+.top-actions {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}}
+
+.nav-link {{
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background-color 150ms ease, color 150ms ease;
+}}
+.nav-link:hover {{ background: var(--surface-subtle); color: var(--ink); }}
+
+.container {{
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+}}
+
+.masthead {{
+  padding: 32px 0 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}}
+
+.masthead h1 {{
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}}
+
+.masthead p {{
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-secondary);
+  max-width: 65ch;
+}}
+
+.badge {{
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}}
+.badge-aws {{ background: var(--aws-soft); color: var(--aws); border-color: var(--aws-border); }}
+.badge-ok {{ background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }}
+
+.btn {{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}}
+.btn:active:not(:disabled) {{ transform: translateY(1px); }}
+.btn:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+
+.btn-primary {{ background: var(--accent); color: var(--on-accent); }}
+.btn-primary:hover:not(:disabled) {{ background: var(--accent-hover); }}
+
+.btn-secondary {{ background: transparent; color: var(--ink); border-color: var(--border-strong); }}
+.btn-secondary:hover:not(:disabled) {{ background: var(--surface-subtle); }}
+
+.btn-danger {{ background: var(--err-soft); color: var(--err); border-color: var(--err-border); padding: 4px 12px; font-size: 0.75rem; }}
+
+.btn-sm {{ padding: 4px 12px; font-size: 0.75rem; }}
+
+.auth-panel {{
+  max-width: 440px;
+  margin: 36px auto 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}}
+
+.auth-panel h2 {{
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}}
+
+.auth-sub {{
+  margin: 0 0 20px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}}
+
+.field {{ margin-bottom: 16px; }}
+
+label {{
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}}
+
+input, textarea {{
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  transition: border-color 150ms ease;
+}}
+input.mono, textarea.mono {{ font-family: var(--font-mono); font-size: 0.8125rem; }}
+input:focus, textarea:focus {{ outline: none; border-color: var(--accent); }}
+
+.row {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
+
+.status-msg {{
+  font-size: 0.8125rem;
+  margin-top: 12px;
+  min-height: 20px;
+}}
+.status-msg.ok {{ color: var(--ok); }}
+.status-msg.err {{ color: var(--err); }}
+
+.workbench {{
+  margin-top: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}}
+
+.pane {{
+  padding: 24px;
+  min-width: 0;
+}}
+.pane + .pane {{ border-left: 1px solid var(--border); }}
+
+.pane-head {{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}}
+
+.pane-head h2 {{
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}}
+
+.ledger {{
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}}
+
+.ledger-item {{
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}}
+.ledger-item:last-child {{ border-bottom: none; }}
+
+.ledger-top {{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}}
+
+.ledger-title {{
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}}
+
+.ledger-body {{
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}}
+
+.ledger-meta {{
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}}
+
+.empty-state {{
+  padding: 20px 0 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}}
+
+.bench-panel {{
+  margin-top: 28px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}}
+
+.bench-head {{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}}
+.bench-head h2 {{ margin: 0; font-size: 1.0625rem; font-weight: 600; }}
+
+pre.console {{
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  overflow-x: auto;
+}}
+
+dialog {{
+  width: min(560px, calc(100% - 32px));
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}}
+dialog::backdrop {{ background: var(--backdrop); }}
+
+.dialog-head {{
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}}
+.dialog-head h3 {{ margin: 0; font-size: 0.9375rem; font-family: var(--font-mono); }}
+.dialog-body {{ padding: 20px; }}
+
+.hidden {{ display: none !important; }}
+
+footer {{
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}}
+
+@media (max-width: 820px) {{
+  .workbench {{ grid-template-columns: minmax(0, 1fr); }}
+  .pane + .pane {{ border-left: none; border-top: 1px solid var(--border); }}
+}}
+
+@media (prefers-reduced-motion: reduce) {{
+  *, *::before, *::after {{ transition-duration: 0.01ms !important; }}
+}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <div class="badge">SET 472 Cloud Computing · Multi-Cloud with Terraform</div>
-      <h1>CloudVault</h1>
-      <p class="sub">Secure Serverless Notes &amp; Encrypted S3 File Vault · AWS + Cloudflare</p>
-      <div class="pills">
-        <span class="pill"><b>●</b> HTTPS (TLS)</span>
-        <span class="pill">AWS Lambda + API Gateway</span>
-        <span class="pill">DynamoDB + S3 (AES256)</span>
-        <span class="pill">CloudWatch + SNS Alert</span>
-        <span class="pill">Cloudflare Workers + KV</span>
-      </div>
+<nav class="topbar" aria-label="Workspace navigation">
+  <div class="topbar-inner">
+    <a class="brand" href="/" translate="no">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 22V12"/><path d="M21 7l-9 5-9-5"/>
+        </svg>
+      </span>
+      CloudVault Workspace
+    </a>
+    <div class="top-actions">
+      <a class="nav-link" href="https://abdallared.github.io/cloudvault-multicloud-terraform/dashboard.html" target="_blank" rel="noopener">Control Plane</a>
+      <a class="nav-link" href="https://cloudvault-edge.abdreda4444.workers.dev" target="_blank" rel="noopener">Cloudflare Edge</a>
+      <span id="userBar" class="row hidden">
+        <span class="badge badge-ok">User: <strong id="who" style="margin-left:4px;" translate="no"></strong></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Sign Out</button>
+      </span>
+      <button type="button" class="btn btn-secondary btn-sm" id="themeBtn" aria-label="Toggle color theme">Dark theme</button>
     </div>
-    <div id="userBar" class="row hidden">
-      <span class="pill">Signed in as <b id="who"></b></span>
-      <button class="sec" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<main class="container">
+  <header class="masthead">
+    <div>
+      <h1>Encrypted Serverless Notes &amp; S3 File Vault</h1>
+      <p>Running on AWS Lambda &amp; API Gateway (eu-north-1) with DynamoDB Server-Side Encryption, private AES-256 S3 object storage, and ARN-scoped least-privilege IAM.</p>
+    </div>
+    <div class="row">
+      <span class="badge badge-aws" translate="no">AWS Lambda Python 3.12</span>
+      <span class="badge badge-ok" translate="no">Encrypted via TLS 1.2+</span>
     </div>
   </header>
 
-  <div id="authCard" class="card" style="max-width:460px;margin:0 auto 20px;">
-    <h2>Sign In / Register <span class="meta">PBKDF2 + Signed Token</span></h2>
-    <input id="u" placeholder="Username (min 3 chars)" autocomplete="username">
-    <input id="p" type="password" placeholder="Password (min 6 chars)" autocomplete="current-password">
-    <div class="row">
-      <button onclick="auth('login')">Sign In</button>
-      <button class="sec" onclick="auth('register')">Create Account</button>
-    </div>
-    <div id="authMsg" class="msg"></div>
-  </div>
+  <section id="authCard" class="auth-panel" aria-labelledby="authHeading">
+    <h2 id="authHeading">Workspace Authentication</h2>
+    <p class="auth-sub">Credentials use 120,000-round PBKDF2-HMAC-SHA256 salted hashing and signed session tokens.</p>
+    <form id="authForm">
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" name="username" autocomplete="username" spellcheck="false" required minlength="3" placeholder="e.g. abdallah…">
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimum 6 characters…">
+      </div>
+      <div class="row">
+        <button type="submit" class="btn btn-primary" id="loginBtn">Sign In</button>
+        <button type="button" class="btn btn-secondary" id="regBtn">Create Account</button>
+      </div>
+      <div id="authMsg" class="status-msg" aria-live="polite"></div>
+    </form>
+  </section>
 
-  <div id="appArea" class="grid hidden">
-    <section class="card">
-      <h2>Cloud Notes <span class="meta">Amazon DynamoDB</span></h2>
-      <input id="noteTitle" placeholder="Note title">
-      <textarea id="noteContent" rows="3" placeholder="Write a note stored encrypted in DynamoDB..."></textarea>
-      <button onclick="saveNote()">Save Note</button>
-      <div id="noteMsg" class="msg"></div>
-      <div id="notesList"></div>
+  <div id="appArea" class="workbench hidden">
+    <section class="pane" aria-labelledby="notesHeading">
+      <div class="pane-head">
+        <h2 id="notesHeading">Cloud Notes</h2>
+        <span class="badge badge-ok" translate="no">DynamoDB SSE</span>
+      </div>
+      <form id="noteForm">
+        <div class="field">
+          <label for="noteTitle">Note title</label>
+          <input id="noteTitle" name="title" autocomplete="off" required placeholder="Deployment checklist…">
+        </div>
+        <div class="field">
+          <label for="noteContent">Content</label>
+          <textarea id="noteContent" name="content" rows="3" required placeholder="Write note content persisted in DynamoDB…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+        <div id="noteMsg" class="status-msg" aria-live="polite"></div>
+      </form>
+      <div id="notesList" class="ledger"></div>
     </section>
 
-    <section class="card">
-      <h2>Encrypted File Vault <span class="meta">Amazon S3 (SSE-S3)</span></h2>
-      <input id="fileName" placeholder="Filename (e.g. report.txt)">
-      <textarea id="fileContent" rows="3" placeholder="File text content to store encrypted in S3..."></textarea>
-      <button onclick="uploadFile()">Upload to S3</button>
-      <div id="fileMsg" class="msg"></div>
-      <div id="filesList"></div>
+    <section class="pane" aria-labelledby="filesHeading">
+      <div class="pane-head">
+        <h2 id="filesHeading">Encrypted File Vault</h2>
+        <span class="badge badge-ok" translate="no">S3 AES-256</span>
+      </div>
+      <form id="fileForm">
+        <div class="field">
+          <label for="fileName">File name</label>
+          <input id="fileName" class="mono" name="filename" autocomplete="off" spellcheck="false" required placeholder="config-notes.txt…">
+        </div>
+        <div class="field">
+          <label for="fileContent">File body</label>
+          <textarea id="fileContent" class="mono" name="filecontent" rows="3" required placeholder="Plaintext encrypted at rest with S3 SSE-S3…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="uploadBtn">Upload Encrypted File</button>
+        <div id="fileMsg" class="status-msg" aria-live="polite"></div>
+      </form>
+      <div id="filesList" class="ledger"></div>
     </section>
   </div>
 
-  <section class="card" style="margin-top:16px;">
-    <h2>Live Multi-Cloud Benchmark <span class="meta">50,000 SHA-256 iterations</span></h2>
-    <div class="row">
-      <button onclick="runBench('aws')">Run on AWS Lambda</button>
-      <button class="sec" onclick="runBench('cf')">Run on Cloudflare Worker</button>
-      <input id="cfInput" placeholder="Cloudflare Worker URL (https://...workers.dev)" style="margin:0;flex:1;min-width:220px;">
+  <section class="bench-panel" aria-labelledby="benchHeading">
+    <div class="bench-head">
+      <h2 id="benchHeading">Cross-Cloud SHA-256 Compute Benchmark</h2>
+      <span style="font-size:0.8125rem;color:var(--ink-muted);">Compare AWS Lambda microVM execution against Cloudflare Edge Workers</span>
     </div>
-    <pre id="benchOut">Click a button to test live latency across AWS Lambda and Cloudflare Workers...</pre>
+    <div class="row">
+      <button type="button" class="btn btn-primary" id="benchAwsBtn">Run on AWS Lambda</button>
+      <button type="button" class="btn btn-secondary" id="benchCfBtn">Run on Cloudflare Edge</button>
+      <label for="cfInput" class="hidden">Cloudflare Worker URL</label>
+      <input id="cfInput" class="mono" type="url" spellcheck="false" autocomplete="off" placeholder="https://…workers.dev" style="flex:1;min-width:240px;">
+    </div>
+    <pre id="benchOut" class="console" aria-live="polite">Select a provider above to measure live HTTPS compute &amp; round-trip latency.</pre>
   </section>
 
   <footer>
-    <span>Team: Abdallah Reda · Fathy Ahmed · Mohamed Mohsen · Ahmed Ragab</span>
-    <span>Provisioned with Terraform · Dr. Cherry Aly · SET 472</span>
+    <span>Team: Abdallah Reda, Fathy Ahmed, Mohamed Mohsen, Ahmed Ragab</span>
+    <span>SET 472 Cloud Computing, supervised by Dr. Cherry Aly</span>
   </footer>
-</div>
+</main>
+
+<dialog id="fileDialog" aria-labelledby="dlgTitle">
+  <div class="dialog-head">
+    <div>
+      <h3 id="dlgTitle">file.txt</h3>
+      <span class="badge badge-ok" id="dlgEnc" style="margin-top:4px;">Encryption: AES-256</span>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" id="dlgClose">Close</button>
+  </div>
+  <div class="dialog-body">
+    <pre class="console" id="dlgContent" style="margin:0;max-height:320px;"></pre>
+  </div>
+</dialog>
 
 <script>
 const BASE = window.location.pathname.replace(/\\/$/, '');
 const DEFAULT_CF = {cf_url_js};
-document.getElementById('cfInput').value = localStorage.getItem('cv_cf') || DEFAULT_CF || '';
-document.getElementById('cfInput').addEventListener('change', e => localStorage.setItem('cv_cf', e.target.value.trim()));
+
+(function initTheme() {{
+  const html = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const meta = document.getElementById('themeMeta');
+  function apply(t) {{
+    html.dataset.theme = t;
+    localStorage.setItem('cv_theme', t);
+    btn.textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
+    meta.setAttribute('content', t === 'dark' ? '#0c1017' : '#f7f7f4');
+  }}
+  apply(localStorage.getItem('cv_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => apply(html.dataset.theme === 'dark' ? 'light' : 'dark'));
+}})();
+
+const cfInput = document.getElementById('cfInput');
+cfInput.value = localStorage.getItem('cv_cf') || DEFAULT_CF || '';
+cfInput.addEventListener('change', e => localStorage.setItem('cv_cf', e.target.value.trim()));
 
 function token() {{ return localStorage.getItem('cv_token') || ''; }}
-function setMsg(id, txt, ok) {{ const el = document.getElementById(id); el.textContent = txt; el.className = 'msg ' + (ok ? 'ok' : 'err'); }}
+function setMsg(id, txt, ok) {{
+  const el = document.getElementById(id);
+  el.textContent = txt;
+  el.className = 'status-msg ' + (ok ? 'ok' : 'err');
+}}
+function esc(s) {{ return String(s).replace(/[&<>"]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c])); }}
+function fmtDate(iso) {{
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat('en-GB', {{ dateStyle: 'medium', timeStyle: 'short' }}).format(d);
+}}
 
 async function api(path, opts = {{}}) {{
   const headers = {{ 'Content-Type': 'application/json', ...(opts.headers || {{}}) }};
@@ -457,7 +952,11 @@ async function api(path, opts = {{}}) {{
   return data;
 }}
 
-async function auth(mode) {{
+async function submitAuth(mode) {{
+  const btn = document.getElementById(mode === 'login' ? 'loginBtn' : 'regBtn');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = mode === 'login' ? 'Signing in…' : 'Creating account…';
   try {{
     const username = document.getElementById('u').value.trim();
     const password = document.getElementById('p').value;
@@ -466,99 +965,182 @@ async function auth(mode) {{
     localStorage.setItem('cv_user', data.username);
     setMsg('authMsg', data.message, true);
     enterApp();
-  }} catch (e) {{ setMsg('authMsg', e.message, false); }}
+  }} catch (e) {{
+    setMsg('authMsg', e.message, false);
+  }} finally {{
+    btn.disabled = false;
+    btn.textContent = orig;
+  }}
 }}
 
-function logout() {{
-  localStorage.removeItem('cv_token'); localStorage.removeItem('cv_user');
+document.getElementById('authForm').addEventListener('submit', e => {{ e.preventDefault(); submitAuth('login'); }});
+document.getElementById('regBtn').addEventListener('click', () => submitAuth('register'));
+
+document.getElementById('logoutBtn').addEventListener('click', () => {{
+  localStorage.removeItem('cv_token');
+  localStorage.removeItem('cv_user');
   document.getElementById('authCard').classList.remove('hidden');
   document.getElementById('appArea').classList.add('hidden');
   document.getElementById('userBar').classList.add('hidden');
-}}
+}});
 
 function enterApp() {{
   document.getElementById('who').textContent = localStorage.getItem('cv_user') || '';
   document.getElementById('authCard').classList.add('hidden');
   document.getElementById('appArea').classList.remove('hidden');
   document.getElementById('userBar').classList.remove('hidden');
-  loadNotes(); loadFiles();
+  loadNotes();
+  loadFiles();
 }}
 
 async function loadNotes() {{
   try {{
     const data = await api('/api/notes');
-    document.getElementById('notesList').innerHTML = data.notes.map(n => `
-      <div class="item">
-        <div class="item-head"><strong>${{esc(n.title)}}</strong>
-        <button class="danger" onclick="delNote('${{n.note_id}}')">Delete</button></div>
-        <div style="margin-top:6px;">${{esc(n.content)}}</div>
-        <div class="meta" style="margin-top:4px;">${{n.created_at}}</div>
-      </div>`).join('') || '<p class="meta">No notes yet.</p>';
+    const box = document.getElementById('notesList');
+    if (!data.notes.length) {{
+      box.innerHTML = '<div class="empty-state">No notes saved yet. Add your first note above to store it in DynamoDB.</div>';
+      return;
+    }}
+    box.innerHTML = data.notes.map(n => `
+      <div class="ledger-item">
+        <div class="ledger-top">
+          <span class="ledger-title">${{esc(n.title)}}</span>
+          <button type="button" class="btn btn-danger" data-del="${{esc(n.note_id)}}">Delete</button>
+        </div>
+        <div class="ledger-body">${{esc(n.content)}}</div>
+        <div class="ledger-meta">ID ${{esc(n.note_id)}}, ${{esc(fmtDate(n.created_at))}}</div>
+      </div>`).join('');
+
+    box.querySelectorAll('button[data-del]').forEach(btn => {{
+      btn.addEventListener('click', async () => {{
+        if (btn.dataset.armed !== '1') {{
+          btn.dataset.armed = '1';
+          btn.textContent = 'Confirm delete?';
+          setTimeout(() => {{ if (btn.isConnected) {{ btn.dataset.armed = '0'; btn.textContent = 'Delete'; }} }}, 3000);
+          return;
+        }}
+        btn.disabled = true;
+        btn.textContent = 'Deleting…';
+        await api('/api/notes/' + btn.dataset.del, {{ method: 'DELETE' }});
+        loadNotes();
+      }});
+    }});
   }} catch (e) {{ setMsg('noteMsg', e.message, false); }}
 }}
 
-async function saveNote() {{
+document.getElementById('noteForm').addEventListener('submit', async e => {{
+  e.preventDefault();
+  const btn = document.getElementById('saveNoteBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
   try {{
     const title = document.getElementById('noteTitle').value.trim();
     const content = document.getElementById('noteContent').value.trim();
     await api('/api/notes', {{ method: 'POST', body: JSON.stringify({{ title, content }}) }});
-    document.getElementById('noteTitle').value = ''; document.getElementById('noteContent').value = '';
-    setMsg('noteMsg', 'Saved to DynamoDB', true); loadNotes();
-  }} catch (e) {{ setMsg('noteMsg', e.message, false); }}
-}}
-
-async function delNote(id) {{
-  await api('/api/notes/' + id, {{ method: 'DELETE' }});
-  loadNotes();
-}}
+    document.getElementById('noteTitle').value = '';
+    document.getElementById('noteContent').value = '';
+    setMsg('noteMsg', 'Saved to encrypted DynamoDB table.', true);
+    loadNotes();
+  }} catch (err) {{
+    setMsg('noteMsg', err.message, false);
+  }} finally {{
+    btn.disabled = false;
+    btn.textContent = 'Save Note';
+  }}
+}});
 
 async function loadFiles() {{
   try {{
     const data = await api('/api/files');
-    document.getElementById('filesList').innerHTML = data.files.map(f => `
-      <div class="item">
-        <div class="item-head"><strong>${{esc(f.filename)}}</strong>
-        <button class="sec" style="padding:5px 10px;font-size:12px;" onclick="viewFile('${{encodeURIComponent(f.filename)}}')">View</button></div>
-        <div class="meta">${{f.size_bytes}} bytes · AES256 · ${{f.last_modified}}</div>
-      </div>`).join('') || '<p class="meta">No files uploaded yet.</p>';
+    const box = document.getElementById('filesList');
+    if (!data.files.length) {{
+      box.innerHTML = '<div class="empty-state">Vault is empty. Upload a text file above to encrypt it with S3 SSE-S3 (AES-256).</div>';
+      return;
+    }}
+    box.innerHTML = data.files.map(f => `
+      <div class="ledger-item">
+        <div class="ledger-top">
+          <span class="ledger-title" style="font-family:var(--font-mono);">${{esc(f.filename)}}</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-view="${{encodeURIComponent(f.filename)}}">Inspect</button>
+        </div>
+        <div class="ledger-meta">${{f.size_bytes}} B, SSE-S3 AES-256, ${{esc(fmtDate(f.last_modified))}}</div>
+      </div>`).join('');
+
+    box.querySelectorAll('button[data-view]').forEach(btn => {{
+      btn.addEventListener('click', async () => {{
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Reading…';
+        try {{
+          const file = await api('/api/files/' + btn.dataset.view);
+          document.getElementById('dlgTitle').textContent = file.filename;
+          document.getElementById('dlgEnc').textContent = 'Server-Side Encryption: ' + file.encryption;
+          document.getElementById('dlgContent').textContent = file.content;
+          document.getElementById('fileDialog').showModal();
+        }} catch (err) {{
+          setMsg('fileMsg', err.message, false);
+        }} finally {{
+          btn.disabled = false;
+          btn.textContent = orig;
+        }}
+      }});
+    }});
   }} catch (e) {{ setMsg('fileMsg', e.message, false); }}
 }}
 
-async function uploadFile() {{
+document.getElementById('fileForm').addEventListener('submit', async e => {{
+  e.preventDefault();
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+  btn.textContent = 'Uploading…';
   try {{
     const filename = document.getElementById('fileName').value.trim();
     const content = document.getElementById('fileContent').value;
     await api('/api/files', {{ method: 'POST', body: JSON.stringify({{ filename, content }}) }});
-    document.getElementById('fileName').value = ''; document.getElementById('fileContent').value = '';
-    setMsg('fileMsg', 'Uploaded to S3 (AES256)', true); loadFiles();
-  }} catch (e) {{ setMsg('fileMsg', e.message, false); }}
-}}
+    document.getElementById('fileName').value = '';
+    document.getElementById('fileContent').value = '';
+    setMsg('fileMsg', 'Encrypted & stored in private Amazon S3 bucket.', true);
+    loadFiles();
+  }} catch (err) {{
+    setMsg('fileMsg', err.message, false);
+  }} finally {{
+    btn.disabled = false;
+    btn.textContent = 'Upload Encrypted File';
+  }}
+}});
 
-async function viewFile(name) {{
-  try {{
-    const data = await api('/api/files/' + name);
-    alert(data.filename + ' (' + data.encryption + ')\\n\\n' + data.content);
-  }} catch (e) {{ setMsg('fileMsg', e.message, false); }}
-}}
+const dlg = document.getElementById('fileDialog');
+document.getElementById('dlgClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => {{ if (e.target === dlg) dlg.close(); }});
 
-async function runBench(target) {{
+async function runBench(target, btn) {{
   const out = document.getElementById('benchOut');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Running…';
   const t0 = performance.now();
   try {{
     let url = BASE + '/api/benchmark';
     if (target === 'cf') {{
-      const cf = document.getElementById('cfInput').value.trim().replace(/\\/$/, '');
-      if (!cf) {{ out.textContent = 'Enter your Cloudflare Worker URL first.'; return; }}
+      const cf = cfInput.value.trim().replace(/\\/$/, '');
+      if (!cf) {{ out.textContent = 'Enter the Cloudflare Worker HTTPS URL first.'; return; }}
       url = cf + '/api/benchmark';
     }}
-    const res = await fetch(url);
+    const res = await fetch(url, {{ headers: {{ 'Accept': 'application/json' }} }});
     const data = await res.json();
-    data.round_trip_ms = Number((performance.now() - t0).toFixed(2));
+    data.client_round_trip_ms = Number((performance.now() - t0).toFixed(2));
     out.textContent = JSON.stringify(data, null, 2);
-  }} catch (e) {{ out.textContent = 'Error: ' + e.message; }}
+  }} catch (e) {{
+    out.textContent = 'Benchmark error: ' + e.message;
+  }} finally {{
+    btn.disabled = false;
+    btn.textContent = orig;
+  }}
 }}
 
-function esc(s) {{ return String(s).replace(/[&<>"]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c])); }}
+document.getElementById('benchAwsBtn').addEventListener('click', e => runBench('aws', e.currentTarget));
+document.getElementById('benchCfBtn').addEventListener('click', e => runBench('cf', e.currentTarget));
+
 if (token()) enterApp();
 </script>
 </body>
