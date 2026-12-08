@@ -17,6 +17,8 @@ venv/
 .env.*
 *.pem
 *.key
+*accessKeys*.csv
+*credentials*.csv
 
 # OS / IDE
 .DS_Store

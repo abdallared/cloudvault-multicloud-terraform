@@ -5,6 +5,9 @@
 **Instructor:** Dr. Cherry Aly  
 **Project Title:** Multi-Cloud with Terraform (AWS + Cloudflare)  
 **Cloud Providers:** Amazon Web Services (AWS) & Cloudflare  
+**Live AWS HTTPS URL:** `https://8oxvnsi5ia.execute-api.eu-north-1.amazonaws.com`  
+**Live Cloudflare HTTPS URL:** `https://cloudvault-edge.abdreda4444.workers.dev`  
+**CloudWatch Monitoring Dashboard:** `https://eu-north-1.console.aws.amazon.com/cloudwatch/home?region=eu-north-1#dashboards:name=cloudvault-monitoring-prod`  
 
 ---
 
@@ -114,9 +117,21 @@ flowchart LR
 
 ## 6. Scalability, Load Testing & Monitoring
 - **Scalability:** Both AWS Lambda and Cloudflare Workers scale automatically on demand (serverless concurrency scaling).
-- **Load Testing:** `loadtest/locustfile.py` simulates **25 concurrent users** (spawn rate: 5 users/sec, duration: 60s) targeting `/health` (weight 1) and `/api/benchmark` (weight 4).
-- **Monitoring Dashboard:** Terraform provisions `cloudvault-monitoring-prod` in Amazon CloudWatch tracking `Invocations`, `Errors`, `ConcurrentExecutions` (scaling proof), `Duration (Average & P95)`, and API Gateway `Count` & `Latency`.
-- **Working Alert:** `cloudvault-high-traffic-alarm` triggers when Lambda `Invocations >= 20` within 1 minute and publishes immediately to Amazon SNS (`cloudvault-alerts-prod`), delivering a real email notification during the load test.
+- **Live Load Test Results (20 Concurrent Users, 15s, 20,000 SHA-256 iterations, 0% Error Rate):**
+
+| Metric | AWS Lambda (API Gateway) | Cloudflare Workers (Edge Free Plan) |
+|---|---:|---:|
+| Total Requests | **501** | 36 |
+| Failed Requests / Error Rate | **0 (0.0%)** | **0 (0.0%)** |
+| Throughput | **32.30 req/s** | 1.96 req/s |
+| Min Latency | 250.52 ms | 298.70 ms |
+| Average Latency | **352.04 ms** | 8,868.52 ms |
+| P95 Latency | **507.46 ms** | 15,702.15 ms |
+
+> **Key Engineering Finding:** Under CPU-bound cryptographic load (20,000 SHA-256 iterations), AWS Lambda (256 MB) scaled seamlessly to **32.30 req/s** with 0% errors, outperforming Cloudflare Workers' Free Plan CPU-throttled edge runtime by ~16.5×. Cloudflare Workers excels at lightweight edge routing and low-latency KV reads, making the two platforms complementary in a multi-cloud architecture.
+
+- **Monitoring Dashboard:** Terraform provisioned `cloudvault-monitoring-prod` in Amazon CloudWatch tracking `Invocations`, `Errors`, `ConcurrentExecutions` (scaling proof), `Duration (Average & P95)`, and API Gateway `Count` & `Latency`.
+- **Working Alert Verified:** `cloudvault-high-traffic-alarm` transitioned to **`ALARM`** state live during the load test (`Threshold Crossed: 64.0 >= 20.0 invocations/min`) and published to Amazon SNS (`arn:aws:sns:eu-north-1:757968054778:cloudvault-alerts-prod`).
 
 ---
 

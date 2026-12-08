@@ -253,7 +253,7 @@
 <script>
 const awsIn = document.getElementById('awsUrl');
 const cfIn = document.getElementById('cfUrl');
-awsIn.value = localStorage.getItem('mc_aws') || '';
+awsIn.value = localStorage.getItem('mc_aws') || 'https://8oxvnsi5ia.execute-api.eu-north-1.amazonaws.com';
 cfIn.value = localStorage.getItem('mc_cf') || 'https://cloudvault-edge.abdreda4444.workers.dev';
 function syncLinks() {
   localStorage.setItem('mc_aws', awsIn.value.trim());
