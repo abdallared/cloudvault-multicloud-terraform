@@ -48,25 +48,28 @@ jobs:
           terraform -chdir=terraform/cloudflare validate
 
   deploy-aws-lambda:
-    name: Deploy AWS Lambda Update
+    name: Package & Sync Deployment Artifact
     needs: test-and-validate
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.AWS_ACCESS_KEY_ID != ''
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      - name: Build Lambda deployment package
+        run: zip -j lambda_function.zip aws-app/handler.py
 
-      - name: Package & deploy Lambda code
+      - name: Deploy to AWS Lambda (when GitHub Secrets configured)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
         run: |
-          zip -j lambda_function.zip aws-app/handler.py
+          if [ -z "$AWS_ACCESS_KEY_ID" ]; then
+            echo "AWS credentials not stored in GitHub Secrets; infrastructure is provisioned via Terraform CLI."
+            exit 0
+          fi
           aws lambda update-function-code \
             --function-name cloudvault-api-prod \
             --zip-file fileb://lambda_function.zip

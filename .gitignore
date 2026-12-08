@@ -1,5 +1,6 @@
 # Terraform state & secrets (NEVER commit)
 **/.terraform/
+**/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfvars
